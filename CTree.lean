@@ -7,3 +7,4 @@ import CTree.Eq.Trans
 import CTree.Eq.SBisim
 import CTree.Interp.Fold
 import CTree.Interp.FoldStateT
+import CTree.Interp.Recursion
