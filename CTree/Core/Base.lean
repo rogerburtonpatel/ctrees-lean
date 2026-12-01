@@ -84,14 +84,16 @@ abbrev Idx (R : Type u) : TypeVec.{u} 1 := Vec.reverse (Vec.append1 Vec.nil R)
 
 abbrev Γ (R X : Type u) : TypeVec.{u} 2 := TypeVec.append1 (Idx R) X
 
-def observe (t : CTree E B R) : CTreeF E B R (CTree E B R) :=
+def CTree.observe (t : CTree E B R) : CTreeF E B R (CTree E B R) :=
   ofBase (Γ := Γ R (CTree E B R)) (MvQPF.Cofix.dest t)
 
-def mk (x : CTreeF E B R (CTree E B R)) : CTree E B R :=
+def CTree.mk (x : CTreeF E B R (CTree E B R)) : CTree E B R :=
   MvQPF.Cofix.mk (toBase (Γ := Γ R (CTree E B R)) x)
 
-def corec {β : Type u} (f : β → CTreeF E B R β) : β → CTree E B R :=
+def CTree.corec {β : Type u} (f : β → CTreeF E B R β) : β → CTree E B R :=
   MvQPF.Cofix.corec (F := CTree.Base.Uncurried E B) (α := Idx R) fun b => toBase (Γ := Γ R β) (f b)
+
+open CTree
 
 @[simp] theorem observe_mk (x : CTreeF E B R (CTree E B R)) : observe (mk x) = x := by
   unfold observe mk
@@ -150,5 +152,48 @@ theorem bisim (r : CTree E B R → CTree E B R → Prop)
 
 theorem observe_injective {t u : CTree E B R} (h : observe t = observe u) : t = u := by
   rw [← mk_observe t, ← mk_observe u, h]
+
+theorem CTreeF.rel_refl {X : Type w} {r : X → X → Prop} (hr : ∀ x, r x x) (o : CTreeF E B R X) :
+    CTreeF.Rel Eq r o o := by
+  cases o with
+  | ret => exact .ret rfl
+  | stuck => exact .stuck
+  | step => exact .step (hr _)
+  | guard => exact .guard (hr _)
+  | vis e k => exact .vis e fun _ => hr _
+  | br c k => exact .br c fun _ => hr _
+
+theorem CTreeF.rel_map_map {X : Type w} {Y Z : Type w'} {r : Y → Z → Prop} (F : X → Y) (G : X → Z)
+    (h : ∀ x, r (F x) (G x)) (o : CTreeF E B R X) :
+    CTreeF.Rel Eq r (CTreeF.map id F o) (CTreeF.map id G o) := by
+  cases o with
+  | ret => exact .ret rfl
+  | stuck => exact .stuck
+  | step => exact .step (h _)
+  | guard => exact .guard (h _)
+  | vis e k => exact .vis e fun _ => h _
+  | br c k => exact .br c fun _ => h _
+
+@[simp] theorem CTreeF.map_id_id {X : Type w} (o : CTreeF E B R X) : CTreeF.map id id o = o := by
+  cases o <;> rfl
+
+theorem bisim_upto_eq (r : CTree E B R → CTree E B R → Prop)
+    (h : ∀ t u, r t u → CTreeF.Rel Eq (fun a b => a = b ∨ r a b) (observe t) (observe u))
+    {t u : CTree E B R} (htu : r t u) : t = u :=
+  bisim (fun a b => a = b ∨ r a b)
+    (by
+      rintro a b (rfl | hab)
+      · exact CTreeF.rel_refl (fun _ => .inl rfl) _
+      · exact h a b hab)
+    (.inr htu)
+
+theorem corec_unique {β : Type u} (f : β → CTreeF E B R β) (g : β → CTree E B R)
+    (hg : ∀ b, observe (g b) = CTreeF.map id g (f b)) (b : β) : corec f b = g b :=
+  bisim (fun t u => ∃ b, t = corec f b ∧ u = g b)
+    (by
+      rintro _ _ ⟨b, rfl, rfl⟩
+      rw [observe_corec, hg]
+      exact CTreeF.rel_map_map _ _ (fun x => ⟨x, rfl, rfl⟩) _)
+    ⟨b, rfl, rfl⟩
 
 end CTree
