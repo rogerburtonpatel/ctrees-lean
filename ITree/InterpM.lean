@@ -1,8 +1,6 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 -- Adapted from https://github.com/ISTA-PLV/coinductive @ e9b076be95c23b03577cd3041ce55f20df214a9b
-module
-
-public import ITree.Definition
+import ITree.Definition
 
 /-!
 # Monadic Interpretation of ITrees (`interpM`)
@@ -29,7 +27,7 @@ Additionally, instances of (`Lawful`)`MonadIter` are provided for:
   <https://deepspec.github.io/InteractionTrees/master/ITree.Basics.Basics.html#MonadIter>
 -/
 
-@[expose] public section
+section
 namespace ITree
 
 /-! ## MonadIter Classes -/

@@ -1,11 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
-module
-
-public import CTree.Interp.Fold
+import CTree.Interp.Fold
 
 /-! State operations for tree interpreters. `StateT` returns `(value, state)`. -/
 
-@[expose] public section
+section
 namespace CTree
 open ITree (Effect Subeffect)
 

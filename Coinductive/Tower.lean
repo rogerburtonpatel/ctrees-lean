@@ -1,8 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
-module
-
-public import Mathlib.Order.FixedPoints
-public meta import Lean.Elab.Tactic.ElabTerm
+import Mathlib.Order.FixedPoints
+import Lean.Elab.Tactic.ElabTerm
 
 /-!
 # Coinduction via the final chain (tower induction)
@@ -26,7 +24,7 @@ Hypotheses of the coinductive statement are binders of the goal: `∀ a, P a →
 On a hypothesis, `gfp_pfp _ _ h` unfolds `gfp` once.
 -/
 
-@[expose] public section
+section
 namespace Coinduction
 
 /-- Binary relations. -/
@@ -231,7 +229,7 @@ section Tactics
 open Lean Meta Elab Tactic
 
 /-- Unfold the head of `e` until it is an application `gfp b args`; returns `gfp b` and `args`. -/
-private meta partial def gfpApp? (e : Expr) : MetaM (Option (Expr × Array Expr)) := do
+private partial def gfpApp? (e : Expr) : MetaM (Option (Expr × Array Expr)) := do
   let e ← whnfCore e
   if e.isAppOf ``DFunLike.coe && e.getAppNumArgs ≥ 6 &&
       (e.getArg! 4).isAppOfArity ``OrderHom.gfp 2 then
@@ -242,7 +240,7 @@ private meta partial def gfpApp? (e : Expr) : MetaM (Option (Expr × Array Expr)
   | none => return none
 
 /-- `inf T args ↔ ∀ R, T R → R args` at the given arity. -/
-private meta def infApply : Nat → MetaM Name
+private def infApply : Nat → MetaM Name
   | 1 => pure ``Pred.sInf_apply
   | 2 => pure ``Rel.sInf_apply
   | 3 => pure ``Rel3.sInf_apply

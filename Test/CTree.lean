@@ -1,6 +1,4 @@
 /- SPDX-License-Identifier: MIT -/
-module
-
 import CTree
 
 namespace Test

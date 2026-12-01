@@ -1,10 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
-module
-
-public import ITree.Effect
-public import ITree.InterpM
-public import CTree.Core.Utils
-public import CTree.Core.Index
+import ITree.Effect
+import ITree.InterpM
+import CTree.Core.Utils
+import CTree.Core.Index
 
 /-!
 # Choice trees
@@ -14,7 +12,7 @@ public import CTree.Core.Index
 Behavioural structural equality is `equ` (`CTree.Eq.Equ`), not syntactic identity.
 -/
 
-@[expose] public section
+section
 universe u v w w'
 namespace CTree
 open ITree (Effect Subeffect)

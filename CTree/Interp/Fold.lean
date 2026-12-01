@@ -1,11 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
-module
-
-public import CTree.Eq.SBisim
+import CTree.Eq.SBisim
 
 /-! Structural event translation and interpretation of choice trees. -/
 
-@[expose] public section
+section
 namespace CTree
 
 section Translate

@@ -1,7 +1,5 @@
 /- SPDX-License-Identifier: MIT -/
-module
-
-public import CTree.Eq.Equ
+import CTree.Eq.Equ
 
 /-!
 # The labelled transition system of choice trees
@@ -14,7 +12,7 @@ then steps:
 - `step t` steps to `t`, emitting `tau`.
 -/
 
-@[expose] public section
+section
 universe u v w
 
 namespace CTree

@@ -1,13 +1,10 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 -- Adapted from https://github.com/ISTA-PLV/coinductive @ e9b076be95c23b03577cd3041ce55f20df214a9b
-module
-
 -- TODO: can we make this a non-public import and hide all CoInd things from clients of this?
-public import Coinductive.CoInd
-public import ITree.Effect
+import Coinductive.CoInd
+import ITree.Effect
 
-@[expose] public section
-
+section
 namespace ITree
 open Coinductive Lean.Order
 

@@ -1,11 +1,8 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
 -- Vendored verbatim from https://github.com/ISTA-PLV/coinductive @ e9b076be95c23b03577cd3041ce55f20df214a9b
-module
-
 namespace Coinductive
 
-@[expose] public section
-
+section
 /-!
 # Coinductive Types via Polynomial Functors
 

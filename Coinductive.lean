@@ -1,5 +1,3 @@
 /- SPDX-License-Identifier: Apache-2.0 -/
-module
-
-public import Coinductive.CoInd
-public import Coinductive.Tower
+import Coinductive.CoInd
+import Coinductive.Tower

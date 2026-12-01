@@ -1,7 +1,5 @@
 /- SPDX-License-Identifier: MIT -/
-module
-
-public import ITree.Effect
+import ITree.Effect
 
 /-!
 # Branching indices
@@ -10,7 +8,7 @@ Common branching interfaces, as `Effect`s whose inputs index the branches and wh
 the branch choices (← `Core/Index.v`).
 -/
 
-@[expose] public section
+section
 namespace CTree
 open ITree (Effect)
 

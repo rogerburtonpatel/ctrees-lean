@@ -1,7 +1,5 @@
 /- SPDX-License-Identifier: MIT -/
-module
-
-public import ITree.Effect
+import ITree.Effect
 
 /-!
 # Utilities
@@ -10,7 +8,7 @@ Monad classes for the effects a `CTree` can be interpreted into, the reflexive-t
 of a relation, and the sum of two relations (← `Core/Utils.v`).
 -/
 
-@[expose] public section
+section
 namespace CTree
 open ITree (Effect)
 

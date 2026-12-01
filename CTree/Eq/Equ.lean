@@ -1,8 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
-module
-
-public import CTree.Core.Definitions
-public import Coinductive.Tower
+import CTree.Core.Definitions
+import Coinductive.Tower
 
 /-!
 # Structural equality
@@ -11,7 +9,7 @@ Rocq's `equ eq` (`≅`) relates trees with matching observations at every depth.
 Lean equality distinguishes different loop presentations.
 -/
 
-@[expose] public section
+section
 universe u v w
 
 namespace CTree

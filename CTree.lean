@@ -1,11 +1,9 @@
 /- SPDX-License-Identifier: MIT -/
-module
-
-public import CTree.Core.Utils
-public import CTree.Core.Index
-public import CTree.Core.Definitions
-public import CTree.Eq.Equ
-public import CTree.Eq.Trans
-public import CTree.Eq.SBisim
-public import CTree.Interp.Fold
-public import CTree.Interp.FoldStateT
+import CTree.Core.Utils
+import CTree.Core.Index
+import CTree.Core.Definitions
+import CTree.Eq.Equ
+import CTree.Eq.Trans
+import CTree.Eq.SBisim
+import CTree.Interp.Fold
+import CTree.Interp.FoldStateT

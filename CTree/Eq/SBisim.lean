@@ -1,8 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
-module
-
-public import CTree.Eq.Trans
-public import Coinductive.Tower
+import CTree.Eq.Trans
+import Coinductive.Tower
 
 /-!
 # Strong bisimulation
@@ -14,7 +12,7 @@ Rocq `step` on a goal `sbisim L t u` is `sbisim_unfold.2`; on a hypothesis it is
 `sbisim_unfold.1`. Coinduction is the `coinduction R hR CIH` tactic; `step` unfolds `R t u`.
 -/
 
-@[expose] public section
+section
 universe u v w
 
 namespace CTree
