@@ -19,10 +19,12 @@ private def d {I A : Type} (j : I) (e : E.I) (_ : I) : CTree E B (I ⊕ A) :=
 
 example {I A : Type} (j : I) (e : E.I) :
     observe (.iter j (d (A := A) (B := B) j e)) =
-      .vis e fun _ => .guard (.guard (.iter j (d j e))) := rfl
+      .vis e fun _ => .guard (.guard (.iter j (d j e))) := by
+  rw [observe_iter]
+  simp only [d, vis_bind, guard_bind, ret_eq_pure, pure_bind', iterK, observe_vis]
 
 example {I S : Type} (i : I) (s : I → CTree E B (I ⊕ R)) (k : R → CTree E B S) :
-    (iter i s >>= k) = .iter i fun j => s j >>= bindK k := rfl
+    (iter i s >>= k) = .iter i fun j => s j >>= bindK k := iter_bind i s k
 
 example {S T : Type} (t : CTree E B R) (k : R → CTree E B S) (h : S → CTree E B T) :
     (t >>= k) >>= h = t >>= fun x => k x >>= h := CTree.bind_assoc _ _ _
@@ -47,19 +49,14 @@ end Tower
 
 /-! Loop presentations, behavioural equality and strong transitions. -/
 
-example : (spin : CTree E B Nat) ≠ .guard spin := nofun
+example : (spin : CTree E B Nat) = .guard spin := ext_observe (by simp)
 example : (spin : CTree E B Nat) ≅ .guard spin := spin_unfold
 example : ¬ (spin : CTree E B Nat) ≅ spinS := spin_not_equ_spinS
 example {I : Type} (i : I) (s : I → CTree E B (I ⊕ Nat)) :
     iter i s ≅ s i >>= iterK s := iter_unfold
 
-example (p : CTree E B Nat)
-    (step : CTree E B Nat → CTree.{0,1} E B (CTree E B Nat ⊕ PUnit.{2})) :
-    (CTree.iter p step : CTree.{0,1} E B PUnit.{2}) ≅ step p >>= iterK step := iter_unfold
-
-example (t : CTree E B Nat) :
-    (CTree.lift t : CTree.{0,1} E B (ULift Nat)).observe = CTreeF.map ULift.up CTree.lift t.observe :=
-  observe_lift t
+example (p : CTree E B Nat) (step : CTree E B Nat → CTree E B (CTree E B Nat ⊕ PUnit)) :
+    (CTree.iter p step : CTree E B PUnit) = step p >>= iterK step := iter_eq p step
 
 example (t u : CTree E B02 Nat) : trans .tau (CTree.brS2 t u) u := trans_brS2_r
 
@@ -86,11 +83,16 @@ example :
     let k : PUnit → CTree E B (PUnit ⊕ (PUnit ⊕ Nat)) := fun _ => .ret (.inr (.inl ⟨⟩))
     ¬ (iter ⟨⟩ fun j => iter j k) ~ iter ⟨⟩ k := by
   intro k h
-  have loops : (iter ⟨⟩ fun j => iter j k) ≅ spin :=
-    iter_equ (s := fun j => iter j k) (s' := fun _ => .ret (.inl PUnit.unit))
-      (fun _ => equ_of_observe_eq rfl) _
+  have loops : (iter ⟨⟩ fun j => iter j k) ≅ spin := by
+    rw [spin_eq_iter]
+    exact iter_equ (s := fun j => iter j k) (s' := fun _ => .ret (.inl PUnit.unit))
+      (fun _ => equ_of_observe_eq (by rw [iter_eq]; simp only [k, ret_eq_pure, pure_bind', iterK])) _
   have silent := (isStuck_equ loops).2 spin_isStuck
-  have returns : trans (.val (Sum.inl PUnit.unit : PUnit ⊕ Nat)) (iter ⟨⟩ k) .stuck := Trans_.val
+  have returns : trans (.val (Sum.inl PUnit.unit : PUnit ⊕ Nat)) (iter ⟨⟩ k) .stuck := by
+    unfold CTree.trans
+    rw [observe_iter]
+    simp only [k, ret_eq_pure, pure_bind', iterK, observe_pure]
+    exact Trans_.val
   obtain ⟨l, u, hu, _, _⟩ := (sbisim_unfold.1 h).2 _ _ returns
   exact silent l u hu
 

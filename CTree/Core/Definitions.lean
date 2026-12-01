@@ -485,6 +485,16 @@ theorem bind_of_observe_guard_self {t : CTree E B R} (ht : t.observe = .guard t)
       · rw [observe_guard, observe_guard]; exact .guard (.inl ⟨rfl, rfl⟩))
     (.inl ⟨rfl, rfl⟩)
 
+theorem spin_eq_iter :
+    (CTree.spin : CTree E B R) = .iter (PUnit.unit : PUnit.{u + 1}) fun _ => .ret (.inl ⟨⟩) :=
+  bisim (fun a b => a = CTree.spin ∧ b = .iter (PUnit.unit : PUnit.{u + 1}) fun _ => .ret (.inl ⟨⟩))
+    (by
+      rintro _ _ ⟨rfl, rfl⟩
+      rw [observe_spin, observe_iter]
+      simp only [ret_eq_pure, pure_bind', iterK, observe_guard]
+      exact .guard ⟨rfl, rfl⟩)
+    ⟨rfl, rfl⟩
+
 @[simp] theorem map_spin (f : R → S) : f <$> (CTree.spin : CTree E B R) = .spin := by
   rw [map_eq_bind_pure, spin_bind]
 @[simp] theorem map_spinS (f : R → S) : f <$> (CTree.spinS : CTree E B R) = .spinS := by

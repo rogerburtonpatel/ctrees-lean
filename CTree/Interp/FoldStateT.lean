@@ -34,18 +34,18 @@ def stateE : Effect.{u} := ⟨StateOp S, fun | .get => S | .put _ => PUnit⟩
 variable {S}
 
 /-- Read the state. -/
-def get [stateE S -< E] : CTree.{u,0} E C S := CTree.trigger' (stateE S) StateOp.get
+def get [stateE S -< E] : CTree E C S := CTree.trigger' (stateE S) StateOp.get
 
 /-- Overwrite the state. -/
-def put [stateE S -< E] (s : S) : CTree.{u,0} E C PUnit := CTree.trigger' (stateE S) (StateOp.put s)
+def put [stateE S -< E] (s : S) : CTree E C PUnit := CTree.trigger' (stateE S) (StateOp.put s)
 
 /-- The standard handler of the state effect. -/
-def h_state : (e : (stateE S).I) → StateT S (CTree.{u,0} E C) ((stateE S).O e)
+def h_state : (e : (stateE S).I) → StateT S (CTree E C) ((stateE S).O e)
   | .get => fun s => pure (s, s)
   | .put s' => fun _ => pure (⟨⟩, s')
 
 /-- Re-emit an event, leaving the state unchanged. -/
-def pure_state (e : E.I) : StateT S (CTree.{u,0} E C) (E.O e) := fun s =>
+def pure_state (e : E.I) : StateT S (CTree E C) (E.O e) := fun s =>
   CTree.trigger e >>= fun x => pure (x, s)
 
 end StateE
