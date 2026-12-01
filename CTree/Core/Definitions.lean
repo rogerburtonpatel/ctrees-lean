@@ -13,10 +13,6 @@ open ITree (Effect Subeffect)
 variable {E B : Effect.{u}} {R S T I : Type u}
 open CTree
 
-def CTree.vis (e : E.I) (k : E.O e → CTree E B R) : CTree E B R := .visP ⟨e, k⟩
-
-def CTree.br (c : B.I) (k : B.O c → CTree E B R) : CTree E B R := .brP ⟨c, k⟩
-
 def CTree.brS (c : B.I) (k : B.O c → CTree E B R) : CTree E B R := .br c fun x => .step (k x)
 
 theorem brS_eq (c : B.I) (k : B.O c → CTree E B R) :
@@ -27,15 +23,6 @@ def CTreeF.toTree : CTreeF E B R (CTree E B R) → CTree E B R := CTree.mk
 @[simp] theorem observe_toTree (o : CTreeF E B R (CTree E B R)) : o.toTree.observe = o :=
   observe_mk o
 
-@[simp] theorem observe_ret (r : R) : (CTree.ret r : CTree E B R).observe = .ret r :=
-  observe_mk (.ret r)
-@[simp] theorem observe_stuck : (CTree.stuck : CTree E B R).observe = .stuck := observe_mk .stuck
-@[simp] theorem observe_step (t : CTree E B R) : t.step.observe = .step t := observe_mk (.step t)
-@[simp] theorem observe_guard (t : CTree E B R) : t.guard.observe = .guard t := observe_mk (.guard t)
-@[simp] theorem observe_vis (e : E.I) (k : E.O e → CTree E B R) :
-    (CTree.vis e k).observe = .vis e k := observe_mk (.vis e k)
-@[simp] theorem observe_br (c : B.I) (k : B.O c → CTree E B R) :
-    (CTree.br c k).observe = .br c k := observe_mk (.br c k)
 @[simp] theorem observe_brS (c : B.I) (k : B.O c → CTree E B R) :
     (CTree.brS c k).observe = .br c fun x => .step (k x) := observe_br c _
 
@@ -156,7 +143,7 @@ theorem bind_pure (t : CTree E B R) : t >>= pure = t :=
       rintro _ t rfl
       rw [observe_bind]
       cases t.observe with
-      | ret r => exact .ret rfl
+      | ret r => simp only [CTreeF.bind, observe_pure]; exact .ret rfl
       | stuck => exact .stuck
       | step t => exact .step (.inr rfl)
       | guard t => exact .guard (.inr rfl)
@@ -189,7 +176,7 @@ theorem map_eq_bind_pure (f : R → S) (t : CTree E B R) :
       rintro _ _ ⟨t, rfl, rfl⟩
       rw [observe_map, observe_bind]
       cases t.observe with
-      | ret r => exact .ret rfl
+      | ret r => simp only [CTreeF.map, CTreeF.bind, observe_pure]; exact .ret rfl
       | stuck => exact .stuck
       | step t => exact .step (.inr ⟨t, rfl, rfl⟩)
       | guard t => exact .guard (.inr ⟨t, rfl, rfl⟩)
@@ -302,10 +289,6 @@ def CTree.brSn [Bn -< B] (n : Nat) (k : Fin n → CTree E B R) : CTree E B R :=
 
 end Branching
 
-def iterK (s : I → CTree E B (I ⊕ R)) (iter : I → CTree E B R) : I ⊕ R → CTree E B R
-  | .inl j => .guard (iter j)
-  | .inr r => .ret r
-
 def iterStep (s : I → CTree E B (I ⊕ R)) (t : CTree E B (I ⊕ R)) :
     CTreeF E B R (CTree E B (I ⊕ R)) :=
   match t.observe with
@@ -319,11 +302,15 @@ def iterStep (s : I → CTree E B (I ⊕ R)) (t : CTree E B (I ⊕ R)) :
 
 def CTree.iter (i : I) (s : I → CTree E B (I ⊕ R)) : CTree E B R := corec (iterStep s) (s i)
 
+def iterK (s : I → CTree E B (I ⊕ R)) : I ⊕ R → CTree E B R
+  | .inl j => .guard (CTree.iter j s)
+  | .inr r => .ret r
+
 theorem iter_def (i : I) (s : I → CTree E B (I ⊕ R)) : CTree.iter i s = corec (iterStep s) (s i) := rfl
 
 theorem corec_iterStep (s : I → CTree E B (I ⊕ R)) (t : CTree E B (I ⊕ R)) :
-    corec (iterStep s) t = t >>= iterK s (fun j => CTree.iter j s) :=
-  bisim_upto_eq (fun a b => ∃ t, a = corec (iterStep s) t ∧ b = t >>= iterK s (fun j => CTree.iter j s))
+    corec (iterStep s) t = t >>= iterK s :=
+  bisim_upto_eq (fun a b => ∃ t, a = corec (iterStep s) t ∧ b = t >>= iterK s)
     (by
       rintro _ _ ⟨t, rfl, rfl⟩
       rw [observe_corec, observe_bind]
@@ -334,7 +321,7 @@ theorem corec_iterStep (s : I → CTree E B (I ⊕ R)) (t : CTree E B (I ⊕ R))
         | inl j =>
           simp only [CTreeF.map, CTreeF.bind, iterK, observe_guard]
           exact .guard (.inl (iter_def j s).symm)
-        | inr r => exact .ret rfl
+        | inr r => simp only [CTreeF.map, CTreeF.bind, iterK, observe_ret]; exact .ret rfl
       | stuck => exact .stuck
       | step t => exact .step (.inr ⟨t, rfl, rfl⟩)
       | guard t => exact .guard (.inr ⟨t, rfl, rfl⟩)
@@ -343,25 +330,24 @@ theorem corec_iterStep (s : I → CTree E B (I ⊕ R)) (t : CTree E B (I ⊕ R))
     ⟨t, rfl, rfl⟩
 
 theorem iter_eq (i : I) (s : I → CTree E B (I ⊕ R)) :
-    CTree.iter i s = s i >>= iterK s (fun j => CTree.iter j s) :=
+    CTree.iter i s = s i >>= iterK s :=
   corec_iterStep s (s i)
 
 theorem observe_iter (i : I) (s : I → CTree E B (I ⊕ R)) :
-    (CTree.iter i s).observe = (s i >>= iterK s (fun j => CTree.iter j s)).observe := by
+    (CTree.iter i s).observe = (s i >>= iterK s).observe := by
   rw [iter_eq]
 
 def bindK (k : R → CTree E B S) : I ⊕ R → CTree E B (I ⊕ S)
   | .inl j => .ret (.inl j)
   | .inr r => Sum.inr <$> k r
 
-theorem iterK_inr (s : I → CTree E B (I ⊕ R)) (it : I → CTree E B R) (r : R) :
-    iterK s it (.inr r) = pure r := rfl
+theorem iterK_inr (s : I → CTree E B (I ⊕ R)) (r : R) : iterK s (.inr r) = pure r := rfl
 
 theorem iter_bind (i : I) (s : I → CTree E B (I ⊕ R)) (k : R → CTree E B S) :
     CTree.iter i s >>= k = .iter i fun j => s j >>= bindK k := by
   let s' : I → CTree E B (I ⊕ S) := fun j => s j >>= bindK k
-  let F : I ⊕ R → CTree E B S := fun x => iterK s (fun j => CTree.iter j s) x >>= k
-  let G : I ⊕ R → CTree E B S := fun x => bindK k x >>= iterK s' (fun j => CTree.iter j s')
+  let F : I ⊕ R → CTree E B S := fun x => iterK s x >>= k
+  let G : I ⊕ R → CTree E B S := fun x => bindK k x >>= iterK s'
   have hF : ∀ j, CTree.iter j s >>= k = s j >>= F := fun j => by
     rw [iter_eq, bind_assoc]
   have hG : ∀ j, CTree.iter j s' = s j >>= G := fun j => by

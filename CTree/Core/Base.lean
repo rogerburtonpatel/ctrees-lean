@@ -196,4 +196,19 @@ theorem corec_unique {β : Type u} (f : β → CTreeF E B R β) (g : β → CTre
       exact CTreeF.rel_map_map _ _ (fun x => ⟨x, rfl, rfl⟩) _)
     ⟨b, rfl, rfl⟩
 
+def CTree.vis (e : E.I) (k : E.O e → CTree E B R) : CTree E B R := .visP ⟨e, k⟩
+
+def CTree.br (c : B.I) (k : B.O c → CTree E B R) : CTree E B R := .brP ⟨c, k⟩
+
+@[simp] theorem observe_ret (r : R) : (CTree.ret r : CTree E B R).observe = .ret r :=
+  observe_mk (.ret r)
+@[simp] theorem observe_stuck : (CTree.stuck : CTree E B R).observe = .stuck := observe_mk .stuck
+@[simp] theorem observe_step (t : CTree E B R) : t.step.observe = .step t := observe_mk (.step t)
+@[simp] theorem observe_guard (t : CTree E B R) : t.guard.observe = .guard t := observe_mk (.guard t)
+@[simp] theorem observe_vis (e : E.I) (k : E.O e → CTree E B R) :
+    (CTree.vis e k).observe = .vis e k := observe_mk (.vis e k)
+@[simp] theorem observe_br (c : B.I) (k : B.O c → CTree E B R) :
+    (CTree.br c k).observe = .br c k := observe_mk (.br c k)
+attribute [irreducible] CTree.observe CTree.mk CTree.corec
+
 end CTree
