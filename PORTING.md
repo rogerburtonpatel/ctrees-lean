@@ -14,7 +14,7 @@ Mathlib's order. `ITree/InterpM.lean` generalises the iteration classes to large
 | Rocq | Lean |
 |---|---|
 | `Core/{Utils,Index,CTreeDefinitions}.v` | `CTree/Core/{Utils,Index,Definitions}.lean` |
-| `coinduction` library (`tower.v`, `rel.v`) | `Coinductive/Tower.lean` (namespace `Coinduction`) |
+| `coinduction` library | dependency [coinduction4lean](https://github.com/rogerburtonpatel/coinduction4lean) (namespace `Coinduction`) |
 | `Eq/{Equ,Shallow}.v` | `CTree/Eq/Equ.lean` |
 | `Eq/{Trans,SBisim}.v` | `CTree/Eq/{Trans,SBisim}.lean` (strong transitions and bisimulation) |
 | Removed | `Eq/{SSim,CSSim,Visible,Epsilon,SSimAlt,SBisimAlt,WBisim,Trace,IterFacts}`, `Misc/Pure`, `Interp/{Internalize,Recursion,RecursionFacts,ITree}` |
@@ -27,11 +27,12 @@ Mathlib's order. `ITree/InterpM.lean` generalises the iteration classes to large
   one layer. `map` and `bind` are structural; the monad laws hold for `=`.
 - `CTree.lift` moves a tree to a larger loop-state universe without changing its events or
   branches. Return values become `ULift`s; `observe_lift` describes the change in one layer.
-- `=` is syntactic. Rocq's `equ eq` is `≅` (`equ := OrderHom.gfp equF`). Use `equ_coind` or
+- `=` is syntactic. Rocq's `equ eq` is `≅` (`equ := gfp equF`). Use `equ_coind` or
   `equ_coind_upto` to compare observations. Loop unfoldings such as `iter_unfold` yield `≅`, not `=`.
-- `sbisim L := OrderHom.gfp (sb L)`; `~` specialises it to equal labels. Both `≅` and `~` are
-  scoped to `CTree`. Pous's tactics are `coinduction R hR CIH` and `step`; leave the arguments and
-  hypotheses of the coinductive statement quantified in the goal (`∀ t u, P t u → t ~ u`).
+- `sbisim L := gfp (sb L)`; `~` specialises it to equal labels. Both `≅` and `~` are
+  scoped to `CTree`. The tactics are Rocq's: `coinduction R H`, `step`, `step at h`,
+  `tower induction`. Leave the arguments and hypotheses of the coinductive statement quantified in
+  the goal (`∀ t u, P t u → t ~ u`). Chain elements are `R : Chain b`, applied through a coercion.
 - Iteration guards back edges. `spinS`, `spinS_gen`, and `iterS` have a `guard` after each `step`
   on a back edge. A guard is observable to `≅` but invisible to `~`.
 - The classes in `ITree/InterpM.lean` and `CTree/Core/Utils.lean` accept `Type u → Type v`,

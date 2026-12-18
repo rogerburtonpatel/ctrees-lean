@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 import CTree.Core.Definitions
-import Coinductive.Tower
+import Mathlib.Basic.Rel
+import Coinduction
 
 /-!
 # Structural equality
@@ -62,17 +63,18 @@ def equF : Rel (CTree E B X) (CTree E B X) →o Rel (CTree E B X) (CTree E B X) 
   toFun R t u := EqF R t.observe u.observe
   monotone' _ _ h _ _ := EqF.mono h
 
-def equ : Rel (CTree E B X) (CTree E B X) := OrderHom.gfp equF
+def equ : Rel (CTree E B X) (CTree E B X) := gfp equF
 scoped infix:50 " ≅ " => equ
 
 section Equality
 variable {t u v : CTree E B X}
 
 theorem equ_unfold : t ≅ u ↔ EqF equ t.observe u.observe :=
-  ⟨gfp_pfp (b := equF) t u, b_chain (gfp_chain equF) t u⟩
+  ⟨fun h => by step at h; exact h, fun h => by step; exact h⟩
 
 theorem equ_coind (R : Rel (CTree E B X) (CTree E B X))
-    (h : ∀ t u, R t u → EqF R t.observe u.observe) : ∀ t u, R t u → t ≅ u := equF.le_gfp h
+    (h : ∀ t u, R t u → EqF R t.observe u.observe) : ∀ t u, R t u → t ≅ u :=
+  fun t u => leq_gfp (b := equF) h t u
 
 theorem equ_coind_upto (R : Rel (CTree E B X) (CTree E B X))
     (h : ∀ t u, R t u → EqF (fun a b => R a b ∨ a ≅ b) t.observe u.observe) :
@@ -94,13 +96,17 @@ theorem equ_of_observe_eq (h : t.observe = u.observe) : t ≅ u :=
 theorem equ_toTree (t : CTree E B X) : t ≅ t.observe.toTree :=
   equ_of_observe_eq (observe_toTree _).symm
 
-@[symm] theorem equ_symm (h : t ≅ u) : u ≅ t :=
-  equ_coind (flip equ) (fun _ _ hab => EqF.symm (fun _ _ => id) (equ_unfold.1 hab)) u t h
+@[symm] theorem equ_symm (h : t ≅ u) : u ≅ t := by
+  revert t u
+  coinduction R H
+  intro t u h
+  exact EqF.symm (fun _ _ => H) (equ_unfold.1 h)
 
 @[trans] theorem equ_trans (h : t ≅ u) (h' : u ≅ v) : t ≅ v := by
-  apply equ_coind (fun a c => ∃ b, a ≅ b ∧ b ≅ c) _ t v ⟨u, h, h'⟩
-  rintro a c ⟨b, hab, hbc⟩
-  exact (equ_unfold.1 hab).trans (equ_unfold.1 hbc)
+  revert t u v
+  coinduction R H
+  intro t u v h h'
+  exact EqF.mono (fun a c ⟨b, hab, hbc⟩ => H hab hbc) ((equ_unfold.1 h).trans (equ_unfold.1 h'))
 
 theorem equ_equivalence : Equivalence (@equ E B X) := ⟨equ_refl, equ_symm, equ_trans⟩
 

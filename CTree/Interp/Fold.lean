@@ -152,7 +152,7 @@ theorem trans_translate_inv {l' : Label F} {t : CTree E B X} {u' : CTree F B X}
 /-- `translate` preserves strong bisimulation (Rocq instance `translate_sbisim`). -/
 theorem translate_sbisim {t u : CTree E B X} (h : t ~ u) : translate f t ~ translate f u := by
   revert t u
-  coinduction R _ ih
+  coinduction R ih
   intro t u h
   constructor
   · intro l' a' ha

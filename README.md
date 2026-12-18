@@ -6,8 +6,9 @@ represents a loop, and `map` and `bind` recurse on the syntax. `observe` compute
 putting a `guard` before each new loop turn.
 
 Lean equality distinguishes loop presentations. Behavioural equality (`≅`) and strong bisimulation
-(`~`) are greatest fixed points in Mathlib. `Coinductive/Tower.lean` provides the `coinduction` and
-`step` tactics from [Pous's coinduction library](https://github.com/damien-pous/coinduction).
+(`~`) are greatest fixed points from [coinduction4lean](https://github.com/rogerburtonpatel/coinduction4lean), a port of
+[Pous's coinduction library](https://github.com/damien-pous/coinduction) with its tactics
+(`coinduction`, `step`, `accumulate`, `tower induction`, `symmetric`).
 
 The default build checks `Coinductive`, `ITree`, `CTree`, `Logic`, `Lang`, all examples, and the
 three `Test` modules with Lean and Mathlib `v4.36.0`. From a checkout:

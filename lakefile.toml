@@ -26,4 +26,10 @@ rev = "v4.36.0"
 
 [[require]]
 name = "qpf"
-path = "../QpfTypes"
+git = "https://github.com/rogerburtonpatel/QPFTypes"
+rev = "lean-v4.36"
+
+[[require]]
+name = "coinduction"
+git = "https://github.com/rogerburtonpatel/coinduction4lean"
+rev = "main"
